@@ -1,0 +1,35 @@
+name: release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: release
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        shell: pwsh
+        run: |
+          $v = [regex]::Match((Get-Content updater.py -Raw), 'VERSION = "([\d.]+)"').Groups[1].Value
+          if (-not $v) { throw 'VERSION not found' }
+          gh release view "v$v" *> $null
+          $new = $LASTEXITCODE -ne 0
+          "version=$v" >> $env:GITHUB_OUTPUT
+          "new=$($new.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+          exit 0
+      - if: steps.v.outputs.new == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - if: steps.v.outputs.new == 'true'
+        shell: pwsh
+        run: ./build.ps1
+      - if: steps.v.outputs.new == 'true'
+        shell: pwsh
+        run: gh release create "v${{ steps.v.outputs.version }}" CropTrangPhuc.zip --target "${{ github.sha }}" --title "v${{ steps.v.outputs.version }}" --notes-file RELEASE_NOTES.md
