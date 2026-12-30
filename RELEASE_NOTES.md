@@ -1,0 +1,3 @@
+- Bản đầu tiên: kéo thả ảnh, crop hàng loạt, 2 lựa chọn (chỉ trang phục, trang phục + giày).
+- Chạy bằng GPU, tự chuyển về CPU khi cần.
+- Có nút kiểm tra phiên bản mới.
